@@ -33,10 +33,8 @@ print(" ")
 
 print("Listar herramientas con stock inferior a 5:") 
 def minus_5_stock(tools):
-    #fewer_tools = []
     for tool in tools:
         if tool["stock"] < 5:
-            #fewer_tools.append(tool)
             print(tool["nombre"])
     
 minus_5_stock(herramientas)

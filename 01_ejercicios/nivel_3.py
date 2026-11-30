@@ -17,38 +17,41 @@ def main():
             option = int(input("MENU:\n1. Ver pedidos\n2. Añadir pedido\n3. Buscar pedido\n4. Eliminar pedido\n5. Salir\n"))
             if option in range(1,6):
                 print(f"Opción elegida: {option}. ", end="")
+                match option:
+                    case 1:
+                        print("Ver pedidos")
+                        show()
+                    case 2:
+                        print("Añadir pedido")
+                        add_order()
+                    case 3:
+                        print("Buscar pedido")
+                        search_order()
+                    case 4:
+                        print("Eliminar pedido")
+                        delete_order()
+                    case 5:
+                        print("Salir")
+                        print("¡Hasta la próxima!")
+                        break            
             else:
                 print("Elige una opción entre 1 y 5.")
         except ValueError:
             print("Elige una opción entre 1 y 5.")
-        match option:
-            case 1:
-                print("Ver pedidos")
-                show()
-            case 2:
-                print("Añadir pedido")
-                add_order()
-            case 3:
-                print("Buscar pedido")
-                search_order()
-            case 4:
-                print("Eliminar pedido")
-                delete_order()
-            case 5:
-                print("Salir")
-                print("¡Hasta la próxima!")
-                break
+
 
 # 0. Mostrar un pedido
-def show_order(id,client,amount):
-    print(f"ID: {id} | Cliente: {client} | Importe: {amount:,.2f}€")
+#def show_order(id,client,amount):
+ #   print(f"ID: {id} | Cliente: {client} | Importe: {amount:,.2f}€")
+
+def show_order(order):
+    print(f"ID: {order["id"]} | Cliente: {order["cliente"]} | Importe: {order["importe"]:,.2f}€")
 
 # 1. Ver pedidos
 def show():
     print("Lista de pedidos actualizada:")
     for pedido in pedidos:
-        # print(f"ID: {pedido["id"]} | Cliente: {pedido["cliente"]} | Importe: {pedido["importe"]:,.2f}€")
-        show_order(pedido["id"],pedido["cliente"],pedido["importe"])
+        show_order(pedido)
 
 # 2. Añadir pedido
 def add_order():
@@ -88,7 +91,7 @@ def search_order():
                 if order["id"] == order_id:
                     valid = True
                     # print(order)
-                    show_order(order["id"],order["cliente"],order["importe"])
+                    show_order(order)
             if not valid:
                 print(f"El pedido con ID {order_id} no existe.")
             else:

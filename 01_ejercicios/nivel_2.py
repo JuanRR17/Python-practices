@@ -98,9 +98,8 @@ print(count_by_priority(incidencias))
 print("Resolver una incidencia buscando por ID:") 
 def resolve(id, incidents):
     for inc in incidents:
-        solved = inc
         if inc["id"] == id:
             inc["resuelta"] = True
-            return solved
+            return inc
 
 print(resolve(2,incidencias))
