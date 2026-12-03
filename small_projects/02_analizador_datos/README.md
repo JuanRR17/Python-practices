@@ -1,7 +1,5 @@
 # 📊 Proyecto 2. Analizador de datos
 
-> **What Is Data Analytics: Everything You Need to Know** (`onlinedegrees.scu.edu`)
-
 **Objetivo:** crear una herramienta que analice grandes cantidades de información.  
 Trabajaremos con un conjunto de datos ficticio que contenga ventas de una tienda.
 
