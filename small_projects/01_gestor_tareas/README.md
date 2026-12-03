@@ -1,7 +1,5 @@
 # 📋 Proyecto 1. Gestor inteligente de tareas
 
-> **Tasks - ADHD Productivity App** (`tasks.everway.com`)
-
 **Objetivo:** construir una aplicación de consola que permita administrar tareas personales.  
 Será nuestra primera aplicación completa, no una colección de ejercicios aislados.
 
