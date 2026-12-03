@@ -1,7 +1,5 @@
 # 🏭 Proyecto 5. Sistema de inventario orientado a objetos
 
-> **OPERA · ERP MiPyme para LATAM | Inventario, facturación, contabilidad** (`operasuiteapp.com`)
-
 **Objetivo:** desarrollar una aplicación de inventario utilizando programación orientada a objetos.  
 Este proyecto será especialmente importante porque nos permitirá trabajar con clases en un contexto práctico.
 
