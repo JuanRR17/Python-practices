@@ -1,7 +1,5 @@
 # 🌐 Proyecto 3. Cliente de APIs: explorador de información
 
-> **How to generate OpenAPI spec from code: A practical guide** (`docuwriter.ai`)
-
 **Objetivo:** desarrollar una aplicación que consulte servicios externos y trabaje con información procedente de Internet.  
 Utilizaremos APIs públicas para obtener información real.
 
