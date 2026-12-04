@@ -44,7 +44,8 @@ def menu():
                 print("Invalid option. Please select a valid option.")
             match choice:
                 case 1:
-                    calculate_total_sales()
+                    total = calculate_total_sales()
+                    print(f"Total sales amount: ${total:.2f}")
                 case 2:
                     get_sales_above_amount()
                 case 3:
@@ -71,12 +72,14 @@ def main():
     menu()
 
 def show_sale(sale):
-    print(f"ID: {sale['id']:3} | "
-          f"Product: {sale['product']:15} | "
-          f"Client: {sale['client']:15} | "
-          f"Date: {sale['date']} | "
-          f"Amount: ${sale['amount']:9.2f} | "
-          f"Quantity: {sale['quantity']}")
+    print(
+        f"ID: {sale['id']:3} | "
+        f"Product: {sale['product']:15} | "
+        f"Client: {sale['client']:15} | "
+        f"Date: {sale['date']} | "
+        f"Amount: ${sale['amount']:9.2f} | "
+        f"Quantity: {sale['quantity']}"
+        )
 
 def get_sales():
     for sale in sales:
@@ -90,13 +93,13 @@ def check_empty_list():
         return True
 
 #1
-def calculate_total_sales():
+def calculate_total_sales() -> float:
     if not check_empty_list():
-        return
-    total_sales: float = 0
+        return 0.0
+    total_sales: float = 0.0
     for sale in get_sales():
         total_sales += sale["amount"]
-    print(f"Total sales amount: ${total_sales:.2f}")
+    return total_sales
 
 
 #2
@@ -187,6 +190,41 @@ def sort_sales_by_amount():
 
     for sale in sorted_list:
         show_sale(sale)
-        
+
+#6
+"""
+Total de ventas (suma de todos los importes)
+Número total de ventas (cuántas transacciones hubo)
+Venta media (importe promedio por venta)
+Venta mínima
+Venta máxima
+"""
+def calculate_general_statistics():
+    print("=== GENERAL STATISTICS ===")
+    if not check_empty_list():
+        return
+    total = calculate_total_sales()
+    average = total / len(sales)
+    sorted_list = sorted(sales, key=lambda x: x["amount"])
+    min_sale = sorted_list[0]
+    max_sale = sorted_list[-1]
+    print(f"Total sales amount: ${total:.2f}")
+    print(f"Number of sales: {len(sales)}")
+    print(f"Average sales amount: ${average:.2f}")
+    print(f"Min. sale: ${min_sale}")
+    print(f"Max. sale: {max_sale}")
+    
+#7
+"""
+Estadísticas por producto 
+(cuántas unidades se vendieron, 
+cuánto dinero generó cada uno, etc.)
+"""
+def calculate_statistics_by_product():
+    pass
+#8
+def calculate_statistics_by_client():
+    pass
+
 if __name__ == "__main__":
     main()
