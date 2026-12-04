@@ -1,6 +1,6 @@
 import sys
 
-sales = [
+sales = [ #]
   {"id": 1, "product": "Laptop", "client": "Ana García", "date": "2024-01-15", "amount": 1200.50, "quantity": 1},
   {"id": 2, "product": "Ratón", "client": "Carlos López", "date": "2024-01-16", "amount": 25.99, "quantity": 3},
   {"id": 3, "product": "Teclado", "client": "Ana García", "date": "2024-01-17", "amount": 75.00, "quantity": 1},
@@ -70,19 +70,34 @@ def menu():
 def main():
     menu()
 
+def show_sale(sale):
+    print(f"ID: {sale['id']:3} | "
+          f"Product: {sale['product']:15} | "
+          f"Client: {sale['client']:15} | "
+          f"Date: {sale['date']} | "
+          f"Amount: ${sale['amount']:9.2f} | "
+          f"Quantity: {sale['quantity']}")
+
 def get_sales():
     for sale in sales:
         yield sale
 
+def check_empty_list():
+    if not sales:
+        print("There are no sales.")
+        return False
+    else:
+        return True
+
 #1
 def calculate_total_sales():
+    if not check_empty_list():
+        return
     total_sales: float = 0
     for sale in get_sales():
         total_sales += sale["amount"]
     print(f"Total sales amount: ${total_sales:.2f}")
 
-def show_sale(sale):
-    print(f"ID: {sale['id']}, Product: {sale['product']}, Client: {sale['client']}, Date: {sale['date']}, Amount: ${sale['amount']:.2f}, Quantity: {sale['quantity']}")
 
 #2
 def filter_sales_by_amount(amount):
@@ -91,6 +106,9 @@ def filter_sales_by_amount(amount):
             yield sale
 
 def get_sales_above_amount():
+    if not check_empty_list():
+        return
+
     while True:
         try:
             amount = float(input("Enter amount to filter: "))
@@ -119,6 +137,9 @@ def get_sales_above_amount():
 
 #3
 def find_best_selling_products():
+    if not check_empty_list():
+        return
+
     prod_qty_list = {}
     for sale in get_sales():
         prod_qty_list[sale["product"]] =(
@@ -148,6 +169,24 @@ def find_best_selling_products():
         for product in best:
             print(f"Product: {product[0]:10} | Quantity: {product[1]}")
 
+#4
+def identify_unique_clients():
+    if not check_empty_list():
+        return
+
+    # set for having unique (not duplicated) clients
+    clients = {sale["client"] for sale in get_sales()}
+    for client in clients:
+        print(f"Client: {client}")
+
+#5
+def sort_sales_by_amount():
+    if not check_empty_list():
+        return
+    sorted_list = sorted(sales, key=lambda x: x["amount"], reverse=True)
+
+    for sale in sorted_list:
+        show_sale(sale)
         
 if __name__ == "__main__":
     main()
