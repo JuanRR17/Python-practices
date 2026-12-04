@@ -19,14 +19,14 @@ Trabajaremos con un conjunto de datos ficticio que contenga ventas de una tienda
 
 ## 🛠️ Requisitos técnicos
 
-| Concepto | Aplicación |
-| :--- | :--- |
-| List comprehension | Filtrar ventas |
+| Concepto                 | Aplicación                          |
+| :----------------------- | :---------------------------------- |
+| List comprehension       | Filtrar ventas                      |
 | Dictionary comprehension | Construir estadísticas por producto |
-| Set | Obtener clientes únicos |
-| `sorted()` | Ordenar ventas |
-| `yield` | Generar resultados progresivamente |
-| Funciones | Separar los cálculos |
+| Set                      | Obtener clientes únicos             |
+| `sorted()`               | Ordenar ventas                      |
+| `yield`                  | Generar resultados progresivamente  |
+| Funciones                | Separar los cálculos                |
 
 ---
 
