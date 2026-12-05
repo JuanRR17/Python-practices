@@ -5,9 +5,9 @@ Utilizaremos APIs públicas para obtener información real.
 
 Puedes utilizar, por ejemplo:
 
-* **JSONPlaceholder:** datos ficticios de usuarios, publicaciones y comentarios.
-* **Open-Meteo:** información meteorológica.
-* **PokéAPI:** información sobre Pokémon.
+- **JSONPlaceholder:** datos ficticios de usuarios, publicaciones y comentarios.
+- **Open-Meteo:** información meteorológica.
+- **PokéAPI:** información sobre Pokémon.
 
 ---
 
@@ -25,14 +25,14 @@ Puedes utilizar, por ejemplo:
 
 ## 🛠️ Requisitos técnicos
 
-| Biblioteca o concepto | Aplicación |
-| :--- | :--- |
-| `requests` | Realizar peticiones HTTP |
-| `json` | Leer y guardar información JSON |
-| `random` | Seleccionar elementos aleatorios |
-| `sys` | Recibir argumentos desde la terminal |
-| Excepciones | Gestionar errores de conexión y respuestas incorrectas |
-| Funciones | Separar las operaciones |
+| Biblioteca o concepto | Aplicación                                             |
+| :-------------------- | :----------------------------------------------------- |
+| `requests`            | Realizar peticiones HTTP                               |
+| `json`                | Leer y guardar información JSON                        |
+| `random`              | Seleccionar elementos aleatorios                       |
+| `sys`                 | Recibir argumentos desde la terminal                   |
+| Excepciones           | Gestionar errores de conexión y respuestas incorrectas |
+| Funciones             | Separar las operaciones                                |
 
 ---
 

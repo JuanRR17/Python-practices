@@ -1,4 +1,5 @@
 import sys
+import unicodedata
 
 sales = [ #]
   {"id": 1, "product": "Laptop", "client": "Ana García", "date": "2024-01-15", "amount": 1200.50, "quantity": 1},
@@ -192,13 +193,7 @@ def sort_sales_by_amount():
         show_sale(sale)
 
 #6
-"""
-Total de ventas (suma de todos los importes)
-Número total de ventas (cuántas transacciones hubo)
-Venta media (importe promedio por venta)
-Venta mínima
-Venta máxima
-"""
+
 def calculate_general_statistics():
     print("=== GENERAL STATISTICS ===")
     if not check_empty_list():
@@ -220,11 +215,89 @@ Estadísticas por producto
 (cuántas unidades se vendieron, 
 cuánto dinero generó cada uno, etc.)
 """
+def normalize(text):
+    """Elimina acentos y convierte a minúsculas"""
+    text = text.lower().strip()
+    nfkd_form = unicodedata.normalize('NFKD', text)
+    return ''.join([c for c in nfkd_form if not unicodedata.combining(c)])
+
+def find_product(product):
+    for sale in sales:
+        if normalize(product) == normalize(sale["product"]):
+            yield sale
+
 def calculate_statistics_by_product():
-    pass
+    if not check_empty_list():
+        return
+    while True:
+        try:
+            product = normalize(input("Enter product: "))
+
+            if product not in (normalize(sale["product"]) for sale in sales):
+                raise ValueError
+
+            if not product:
+                raise ValueError
+            
+        except ValueError:
+            print("Invalid input.")
+            
+        except EOFError:
+            print("Exiting function.")
+            break        
+        else:
+            sales_by_product = []
+            quantity = 0
+            amount = 0
+            for sale in find_product(product):
+                sales_by_product.append(sale)
+                quantity += sale["quantity"]
+                amount += sale["quantity"] * sale["amount"]
+
+            print(f"=== {product.upper()} STATISTICS ===")
+            print(f"Units sold: {quantity}")
+            print(f"Total Amount: ${amount:.2f}")
+            break
+            
 #8
+
+def find_client(client):
+    for sale in sales:
+        if normalize(client) == normalize(sale["client"]):
+            yield sale
+
 def calculate_statistics_by_client():
-    pass
+    if not check_empty_list():
+        return
+    while True:
+        try:
+            client = normalize(input("Enter client: ").lower())
+
+            if client not in (normalize(sale["client"]) for sale in sales):
+                raise ValueError
+
+            if not client:
+                raise ValueError
+            
+        except ValueError:
+            print("Invalid input.")
+            
+        except EOFError:
+            print("Exiting function.")
+            break        
+        else:
+            sales_by_client = []
+            quantity = 0
+            amount = 0
+            for sale in find_client(client):
+                sales_by_client.append(sale)
+                quantity += sale["quantity"]
+                amount += sale["quantity"] * sale["amount"]
+
+            print(f"=== {client.upper()} STATISTICS ===")
+            print(f"Number of items purchased: {quantity}")
+            print(f"Total Amount Spent: ${amount:.2f}")
+            break
 
 if __name__ == "__main__":
     main()
