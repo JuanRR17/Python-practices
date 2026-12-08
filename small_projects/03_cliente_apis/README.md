@@ -39,110 +39,194 @@ o concepto | Aplicación |
 
 ## 💻 Ejemplo de funcionamiento
 
-### 1. Funcionalidades con SWAPI
+Mi recomendación es que **la aplicación funcione exclusivamente mediante comandos CLI, sin menú interactivo**.
 
-Tu aplicación deberá permitir:
+Es una buena oportunidad para aprender a utilizar `sys.argv` y diseñar programas que se ejecutan directamente desde la terminal, algo que te vendrá muy bien para el curso avanzado.
 
-1. Consultar todos los personajes disponibles.
-2. Buscar un personaje por nombre.
-3. Consultar sus características: altura, peso, género, planeta de origen y películas.
-4. Consultar películas.
-5. Buscar planetas.
-6. Consultar naves espaciales.
-7. Mostrar los resultados ordenados por diferentes criterios.
-   Ejemplo de búsqueda:
-   API EXPLORER - STAR WARS
+# **Proyecto 3: API Explorer**
 
-Introduce un personaje: Luke Skywalker
+## **1. Cómo debe funcionar**
 
-Nombre: Luke Skywalker
-Altura: 172 cm
-Peso: 77 kg
-Género: Male
-Planeta: Tatooine
-Películas: 6, 5, 3, 1, 2, 4
+La aplicación tendrá un único punto de entrada: `main.py`.
 
-Un detalle interesante: SWAPI devuelve relaciones mediante URLs. Por ejemplo, el personaje puede contener la dirección de su planeta de origen. Tendrás que realizar una segunda petición para obtener el nombre del planeta.
+El usuario siempre ejecutará el programa desde la terminal indicando qué quiere consultar.
 
-Esto te permitirá practicar peticiones encadenadas.
+Por ejemplo:
 
-### 2. Funcionalidades con PokéAPI
-
-Tu aplicación deberá permitir:
-
-1. Buscar un Pokémon por nombre.
-2. Buscarlo por número de Pokédex.
-3. Obtener un Pokémon aleatorio.
-4. Consultar sus tipos.
-5. Consultar sus habilidades.
-6. Consultar sus estadísticas.
-7. Consultar sus movimientos.
-8. Comparar dos Pokémon.
-   Ejemplo:
-   API EXPLORER - POKEMON
-
-Introduce un Pokémon: pikachu
-
-Nombre: Pikachu
-ID: 25
-Altura: 0.4 m
-Peso: 6.0 kg
-Tipos: Electric
-
-Estadísticas:
-HP: 35
-Attack: 55
-Defense: 40
-Special Attack: 50
-Special Defense: 50
-Speed: 90
-
-### 3. Funcionalidades comunes
-
-Las dos APIs compartirán algunas funcionalidades:
-Funcionalidad SWAPI PokéAPI
-Buscar por nombre Sí Sí
-Consultar por identificador Sí Sí
-Mostrar información detallada Sí Sí
-Seleccionar elemento aleatorio Sí Sí
-Ordenar resultados Sí Sí
-Guardar resultados en JSON Sí Sí
-Recuperar información guardada Sí Sí
-Gestionar errores HTTP Sí Sí
-
-### 4. Conceptos Python que practicarás
-
-Mantendremos los objetivos técnicos originales:
-
-- requests: peticiones HTTP.
-- json: almacenamiento y recuperación de información.
-- random: selección aleatoria.
-- sys: argumentos desde la terminal.
-- Excepciones: gestión de errores.
-- Funciones: separación de responsabilidades.
-- Listas y diccionarios: procesamiento de respuestas.
-- sorted(): ordenación.
-- Sets y comprensiones: análisis de resultados.
-
-### 5. Organización inicial
-
-Quiero que inicialmente desarrolles el proyecto en un único archivo main.py. Todavía no vamos a introducir módulos y paquetes porque eso será precisamente el objetivo del proyecto 4.
-
-Cuando terminemos, tendremos una aplicación que se ejecutará de formas parecidas a estas:
-
-python main.py starwars character luke
-
-python main.py starwars planet tatooine
-
+```
 python main.py pokemon pikachu
+```
 
-python main.py pokemon random
+O:
 
-python main.py pokemon compare pikachu charizard
+```
+python main.py starwars character luke
+```
 
-Estos comandos son ejemplos de la interfaz que tendrás que diseñar; no son código que debas copiar literalmente.
+La aplicación interpretará los argumentos, consultará la API correspondiente y mostrará los resultados.
 
-Una recomendación: no te limites a hacer consultas sencillas. Lo más interesante de este proyecto será aprender a trabajar con respuestas que contienen otras URLs, realizar varias peticiones relacionadas, procesar los resultados y construir información nueva a partir de ellos.
+**No habrá menús, preguntas interactivas ni solicitudes de datos mediante&#x20;**`input()`**.**
+
+## **2. Comandos que deberá admitir**
+
+Vamos a definir una interfaz de comandos coherente.
+
+### **A. Consultas de Pokémon**
+
+| Comando                                            | Comportamiento                  |
+| -------------------------------------------------- | ------------------------------- |
+| `python main.py pokemon pikachu`                   | Consulta Pikachu                |
+| `python main.py pokemon charizard`                 | Consulta Charizard              |
+| `python main.py pokemon 25`                        | Consulta el Pokémon con ID 25   |
+| `python main.py pokemon random`                    | Selecciona un Pokémon aleatorio |
+| `python main.py pokemon compare pikachu charizard` | Compara dos Pokémon             |
+
+Cuando consultes un Pokémon, mostrarás:
+
+- Nombre.
+- Identificador.
+- Altura.
+- Peso.
+- Tipos.
+- Habilidades.
+- Estadísticas principales.
+
+En las comparaciones mostrarás las estadísticas de ambos Pokémon en una tabla.
+
+### **B. Consultas de Star Wars**
+
+| Comando                                   | Comportamiento                    |
+| ----------------------------------------- | --------------------------------- |
+| `python main.py starwars character luke`  | Busca personajes por nombre       |
+| `python main.py starwars character 1`     | Consulta el personaje con ID 1    |
+| `python main.py starwars planet tatooine` | Busca planetas                    |
+| `python main.py starwars film 1`          | Consulta una película             |
+| `python main.py starwars starship 9`      | Consulta una nave espacial        |
+| `python main.py starwars random`          | Selecciona un personaje aleatorio |
+
+Cuando consultes un personaje, mostrarás:
+
+- Nombre.
+- Altura.
+- Peso.
+- Género.
+- Planeta de origen.
+- Películas en las que aparece.
+
+Cuando consultes un planeta, mostrarás:
+
+- Nombre.
+- Periodo de rotación.
+- Periodo orbital.
+- Diámetro.
+- Clima.
+- Terreno.
+- Población.
+
+## **3. Qué ocurre internamente cuando ejecutas un comando**
+
+Veamos un ejemplo:
+
+```
+python main.py pokemon pikachu
+```
+
+El funcionamiento será el siguiente:
+
+**1. Usuario**
+
+Ejecuta el comando en la terminal.
+
+**2. main.py**
+
+Lee los argumentos mediante `sys.argv`.
+
+**3. Interpretación del comando**
+
+Identifica que se solicita un Pokémon llamado Pikachu.
+
+**4. Petición HTTP**
+
+Utiliza `requests` para consultar PokéAPI.
+
+**5. Procesamiento**
+
+Interpreta el JSON y extrae la información necesaria.
+
+**6. Resultado**
+
+Muestra la información en la terminal.
+
+## **4. Qué sucede cuando el comando es incorrecto**
+
+También tendrás que implementar un sistema de ayuda.
+
+Por ejemplo, si el usuario ejecuta:
+
+```
+python main.py
+```
+
+La aplicación mostrará:
+
+```
+API EXPLORER
+
+Usage:
+    python main.py pokemon <name|id|random>
+    python main.py pokemon compare <pokemon1> <pokemon2>
+
+    python main.py starwars <character|planet> <name|random>
+    python main.py starwars <character|planet|film|starship> all
+    python main.py starwars film <id>
+    python main.py starwars starship <id>
+
+Example:
+    python main.py pokemon pikachu
+```
+
+También tendrás que controlar:
+
+- Comandos desconocidos.
+- Argumentos insuficientes.
+- Identificadores incorrectos.
+- Elementos inexistentes.
+- Errores de conexión.
+- Respuestas HTTP incorrectas.
+
+## **5. Qué conceptos aprenderás realmente**
+
+Este diseño permite practicar todos los conceptos previstos para el proyecto:
+
+| Concepto       | Aplicación práctica              |
+| -------------- | -------------------------------- |
+| Strings        | Interpretar y validar argumentos |
+| Functions      | Separar las operaciones          |
+| Conditionals   | Decidir qué comando ejecutar     |
+| Loops          | Recorrer resultados              |
+| Exceptions     | Controlar errores                |
+| `requests`     | Consultar las APIs               |
+| `json`         | Guardar y recuperar resultados   |
+| `random`       | Elegir elementos aleatorios      |
+| `sys`          | Leer argumentos CLI              |
+| `sorted()`     | Ordenar resultados               |
+| Sets           | Obtener elementos únicos         |
+| Comprehensions | Transformar y filtrar datos      |
+
+También practicaremos las peticiones encadenadas: por ejemplo, consultar un personaje de Star Wars y después consultar su planeta de origen utilizando la URL que devuelve SWAPI.
+
+# **6. Una decisión adicional: ¿dónde guardamos los datos?**
+
+Quiero que la aplicación tenga dos posibilidades:
+
+- Consultar directamente la API cuando ejecutas un comando.
+- Guardar determinados resultados en archivos JSON y poder recuperarlos posteriormente.
+
+No implementaremos todavía una caché automática compleja. Primero aprenderás a guardar y recuperar información de forma explícita.
+
+**En resumen:** el Proyecto 3 será una aplicación CLI pura. No tendrá menú, no utilizará `input()` y cada operación se realizará mediante un comando. El usuario decide qué quiere hacer antes de ejecutar el programa.
+
+Así tendremos una arquitectura clara y, además, el Proyecto 4 podrá centrarse en convertir este `main.py` en una aplicación organizada mediante módulos y paquetes.
 
 ## 🎯 Qué debes conseguir
 

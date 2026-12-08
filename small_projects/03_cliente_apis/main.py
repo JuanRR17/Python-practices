@@ -9,6 +9,9 @@ def main():
     try:
         # Check user input
         user_input = sys.argv
+        if len(user_input) == 1:
+            print(guide())
+            sys.exit()
         chosen_api = user_input[1]
         if len(user_input) < 3:
            raise ValueError("Not enough commands.") 
@@ -39,8 +42,7 @@ def main():
             for key, value in details.items():
                 print(f"{key}: {value}")
         elif isinstance(details,list):
-            for name in details:
-                print(name)
+            print(" |  ".join(details))
 
 def get_info(url):    
     response = requests.get(url, timeout=10)
@@ -48,10 +50,14 @@ def get_info(url):
         data = response.json()
     return data
 
-def select_item(subdata,item):
-    for i in subdata:
-        if item in i["name"].lower() or item == i["name"]:
-            yield i
+def select_item(data,item):
+    subdata = data["results"]
+    while True:
+        for i in subdata:
+            if item in i["name"].lower() or item == i["name"]:
+                yield i
+        subdata = get_info(data["next"])["results"] 
+        
 
 def filter_section(subsearch,item):
     match subsearch:
@@ -108,26 +114,52 @@ def search_in_swapi(subsearch, item):
     url = swapi_sections[subsearch]
     data = get_info(url)
 
-    subdata = data["results"]
+    # subdata = data["results"]
+
+    all_names = [item["name"] for item in data["results"]]
+    next_page = get_info(data["next"])
+    while next_page["next"]:
+        page =  [item["name"] for item in next_page["results"]]
+        all_names += page
+        next_page = get_info(next_page["next"])
+
+    #print(sorted(all_names))
 
     if item == "all":
-        all = [item["name"] for item in subdata]
-        return all
+        return sorted(all_names)
+    elif item == "random":
+            item = random.choice(all_names)
     else:
-        if item == "random":
-            all = [item["name"] for item in subdata]
-            item = random.choice(all)
-        details = next(select_item(subdata,item),None)
+        for element in all_names:
+            if item in element.lower() or item == element.lower():
+                print(element)
+                details = next(select_item(data,item),None)
+                break
         if not details:
             raise ValueError("Item not found.")
-        else:
-            filter_section(subsearch,details)
-            return details
+        
+        filter_section(subsearch,details)
+        return details
      
 
-#2
-def search_in_local():
-    pass
+# Guide
+def guide():
+    text = [
+        "API EXPLORER\n",
+        "\n",
+        "Usage:\n",
+        "python main.py pokemon <name|id|random>\n",
+        "python main.py pokemon compare <pokemon1> <pokemon2>\n",
+        "\n",
+        "python main.py starwars <character|planet> <name|random>\n",
+        "python main.py starwars <character|planet|film|starship> all\n",
+        "python main.py starwars film <id>\n",
+        "python main.py starwars starship <id>\n",
+        "\n",
+        "Example:\n",
+        "python main.py pokemon pikachu\n",
+    ]
+    return " ".join(text)
 
 #3
 def search_randomly():
