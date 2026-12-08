@@ -173,13 +173,10 @@ La aplicación mostrará:
 API EXPLORER
 
 Usage:
-    python main.py pokemon <name|id|random>
-    python main.py pokemon compare <pokemon1> <pokemon2>
+    python main.py pokemon <name|id|random|all>
+    python main.py pokemon compare <name1|id1> <name2|id2>
 
-    python main.py starwars <character|planet> <name|random>
-    python main.py starwars <character|planet|film|starship> all
-    python main.py starwars film <id>
-    python main.py starwars starship <id>
+    python main.py starwars <character|planet|film|starship> <name|random|all>
 
 Example:
     python main.py pokemon pikachu
