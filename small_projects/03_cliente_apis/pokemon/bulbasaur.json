@@ -1,0 +1,22 @@
+{
+    "name": "Bulbasaur",
+    "id": 1,
+    "height": 7,
+    "weight": 69,
+    "types": [
+        "grass",
+        "poison"
+    ],
+    "abilities": [
+        "overgrow",
+        "chlorophyll"
+    ],
+    "stats": [
+        "hp",
+        "attack",
+        "defense",
+        "special-attack",
+        "special-defense",
+        "speed"
+    ]
+}

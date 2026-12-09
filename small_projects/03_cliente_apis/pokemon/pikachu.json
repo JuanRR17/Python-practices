@@ -1,0 +1,21 @@
+{
+    "name": "Pikachu",
+    "id": 25,
+    "height": 4,
+    "weight": 60,
+    "types": [
+        "electric"
+    ],
+    "abilities": [
+        "static",
+        "lightning-rod"
+    ],
+    "stats": [
+        "hp",
+        "attack",
+        "defense",
+        "special-attack",
+        "special-defense",
+        "speed"
+    ]
+}

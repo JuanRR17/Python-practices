@@ -1,0 +1,21 @@
+{
+    "name": "Charmander",
+    "id": 4,
+    "height": 6,
+    "weight": 85,
+    "types": [
+        "fire"
+    ],
+    "abilities": [
+        "blaze",
+        "solar-power"
+    ],
+    "stats": [
+        "hp",
+        "attack",
+        "defense",
+        "special-attack",
+        "special-defense",
+        "speed"
+    ]
+}

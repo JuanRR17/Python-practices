@@ -29,20 +29,35 @@ def main():
                 sys.exit()
             subsearch = sys.argv[2]
             item = sys.argv[3].lower()
-            details = search_in_swapi(
-                subsearch,
-                item
-            )
+            if len(sys.argv) in [4,5]:
+                details = search_in_swapi(
+                    subsearch,
+                    item
+                )
+                if len(sys.argv) == 5 and sys.argv[4] == "--save":
+                    if details:
+                        save_search(chosen_api,details["name"],details)
+
+
+
         elif chosen_api == "pokemon":
-            if len(user_input) not in [3,5]:
+            if len(user_input) < 3:
                 print("Not enough commands.")
                 print(guide())
                 sys.exit()    
             subsearch = sys.argv[2]
-            if subsearch == "compare" and len(user_input) == 5:
+            if len(user_input) == 3 and subsearch != "--save":
                 details = search_in_pokeapi(sys.argv)
-            elif len(user_input) == 3:
+
+            elif len(user_input) == 4 and sys.argv[3] == "--save":
                 details = search_in_pokeapi(sys.argv)
+                if details:
+                    save_search(chosen_api,details["name"],details)
+            elif len(user_input) == 5 and subsearch == "compare":
+                details = search_in_pokeapi(sys.argv)
+            else:
+                print(guide())
+                sys.exit()
 
     except ValueError as e:
         print(e)
@@ -60,6 +75,17 @@ def main():
                 print(" | ".join(details))
             else:
                 print(" | ".join([detail["name"] for detail in details ]))
+
+def save_search(chosen_api,name,details):
+    file_name = f"{chosen_api}/{name}.json"
+
+    with open(file_name, "w", encoding="utf-8") as file:
+        json.dump(
+            details,
+            file,
+            indent=4,
+            ensure_ascii=False
+        )
 
 def get_info(url):    
     response = requests.get(url, timeout=10)
@@ -239,9 +265,9 @@ def search_in_pokeapi(args:list) -> list:
                 ]
         return comparison_text
 
-    if len(args) == 3:            
+    if len(args) in [3,4]:            
         # Random
-        if item in ["random", "all"]:
+        if len(args) == 3 and item in ["random", "all"]:
             # Get all names from the API
             url = "https://pokeapi.co/api/v2/pokemon/"
             data = get_info(url)
@@ -259,7 +285,7 @@ def search_in_pokeapi(args:list) -> list:
                 pokemon = next(select_pokemon(random_pokemon["name"],random_pokemon["url"]),None)
             elif item == "all":
                 return all_names
-        else:
+        elif len(args) == 3 or (len(args) == 4 and sys.argv[3]):
             try:
                 id = int(item)
             except ValueError:

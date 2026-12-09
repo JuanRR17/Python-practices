@@ -1,0 +1,22 @@
+{
+    "name": "Charizard",
+    "id": 6,
+    "height": 17,
+    "weight": 905,
+    "types": [
+        "fire",
+        "flying"
+    ],
+    "abilities": [
+        "blaze",
+        "solar-power"
+    ],
+    "stats": [
+        "hp",
+        "attack",
+        "defense",
+        "special-attack",
+        "special-defense",
+        "speed"
+    ]
+}
