@@ -174,10 +174,14 @@ API EXPLORER
 
 Usage:
     python main.py pokemon <name|id|random|all>
-    python main.py pokemon <name|id|random|all> --save
     python main.py pokemon compare <name1|id1> <name2|id2>
+    python main.py pokemon <name|id|random> --save
 
     python main.py starwars <character|planet|film|starship> <name|random|all>
+
+    python main.py starwars <character|planet|film|starship> <name|random>
+
+    python main.py load <pokemon|starwars> <name|id>
 
 Example:
     python main.py pokemon pikachu

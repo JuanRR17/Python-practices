@@ -1,24 +1,42 @@
 import sys
 import json
 import random
+from pathlib import Path
 
 import requests
 
-def main():
+data_folder = Path("data")
+
+def main(user_input):
 
     try:
         # Check user input
-        user_input = sys.argv
+        #user_input = sys.argv
         if len(user_input) == 1:
             print(guide())
             sys.exit()
         chosen_api = user_input[1]
 
         # Validate API
-        if chosen_api not in ["starwars", "pokemon"]:
+        if chosen_api not in ["starwars", "pokemon", "load"]:
             print("API not valid")
             print(guide())
             sys.exit()
+
+        #Get info from saved files
+        #python main.py load <pokemon|starwars> <name|id>
+        if user_input[1] == "load":
+            if len(user_input) < 4:
+                print("Not enough commands.")
+                print(guide())
+                sys.exit()
+            elif user_input[2] not in ["pokemon","starwars"]:
+                print(user_input[2])
+                print("API not valid")
+                print(guide())
+                sys.exit()
+            else:
+                details = load_search(user_input[2],user_input[3])
 
         # Get info from selected API
 
@@ -27,34 +45,32 @@ def main():
                 print("Not enough commands.")
                 print(guide())
                 sys.exit()
-            subsearch = sys.argv[2]
-            item = sys.argv[3].lower()
-            if len(sys.argv) in [4,5]:
+            subsearch = user_input[2]
+            item = user_input[3].lower()
+            if len(user_input) in [4,5]:
                 details = search_in_swapi(
                     subsearch,
                     item
                 )
-                if len(sys.argv) == 5 and sys.argv[4] == "--save":
+                if len(user_input) == 5 and user_input[4] == "--save":
                     if details:
                         save_search(chosen_api,details["name"],details)
-
-
 
         elif chosen_api == "pokemon":
             if len(user_input) < 3:
                 print("Not enough commands.")
                 print(guide())
                 sys.exit()    
-            subsearch = sys.argv[2]
+            subsearch = user_input[2]
             if len(user_input) == 3 and subsearch != "--save":
-                details = search_in_pokeapi(sys.argv)
+                details = search_in_pokeapi(user_input)
 
-            elif len(user_input) == 4 and sys.argv[3] == "--save":
-                details = search_in_pokeapi(sys.argv)
+            elif len(user_input) == 4 and user_input[3] == "--save":
+                details = search_in_pokeapi(user_input)
                 if details:
                     save_search(chosen_api,details["name"],details)
             elif len(user_input) == 5 and subsearch == "compare":
-                details = search_in_pokeapi(sys.argv)
+                details = search_in_pokeapi(user_input)
             else:
                 print(guide())
                 sys.exit()
@@ -69,15 +85,26 @@ def main():
                     value = " | ".join(value)
                 print(f"{key.title()}: {value}")
         elif isinstance(details,list):
-            if len(details) == 8:
+            if user_input[2] == "all" or user_input[3] == "all":
+                if chosen_api == "pokemon":
+                    print(" | ".join([detail["name"] for detail in details ]))
+                if chosen_api == "starwars":
+                    print(" | ".join(details))
+            elif len(details) == 8:
                 print("\n".join(details))
             elif len(details) == 7:
                 print(" | ".join(details))
-            else:
-                print(" | ".join([detail["name"] for detail in details ]))
+
+def load_search(chosen_api,name):
+    file_name = f"{data_folder}/{chosen_api}/{name}.json"
+    try:
+        with open(file_name,"r", encoding="utf-8") as json_file:
+            return json.load(json_file)
+    except FileNotFoundError:
+        print(f"{name}.json not found on local.")
 
 def save_search(chosen_api,name,details):
-    file_name = f"{chosen_api}/{name}.json"
+    file_name = f"{data_folder}/{chosen_api}/{name}.json"
 
     with open(file_name, "w", encoding="utf-8") as file:
         json.dump(
@@ -161,17 +188,17 @@ def search_in_swapi(subsearch, item):
         return sorted(all_names)
     elif item == "random":
             item = random.choice(all_names)
-    else:
-        details = {}
-        for element in all_names:
-            if item in element.lower() or item == element.lower():
-                details = next(select_item(data,item),None)
-                break
-        if not details:
-            raise ValueError("Item not found.")
-        
-        details = get_details(details)
-        return details
+    
+    details = {}
+    for element in all_names:
+        if item.lower() in element.lower() or item == element.lower():
+            details = next(select_item(data,item),None)
+            break
+    if not details:
+        raise ValueError("Item not found.")
+    
+    details = get_details(details)
+    return details
 
 # pokeAPI
 def repr_pokemon(details):
@@ -235,16 +262,17 @@ def get_details_pokemon(pokemon):
     return pokemon
 
 def search_in_pokeapi(args:list) -> list:
-    item:str = sys.argv[2]
+    item:str = user_input[2]
+    pokemon = {}
     if len(args) == 5:
         if item == "compare":
-            pokemon1_name:str = sys.argv[3].lower()
+            pokemon1_name:str = user_input[3].lower()
             try:
                 id1 = int(pokemon1_name)
             except ValueError:
                 id1 = pokemon1_name.lower()
 
-            pokemon2_name:str = sys.argv[4].lower()
+            pokemon2_name:str = user_input[4].lower()
             try:
                 id2 = int(pokemon2_name)
             except ValueError:
@@ -285,13 +313,13 @@ def search_in_pokeapi(args:list) -> list:
                 pokemon = next(select_pokemon(random_pokemon["name"],random_pokemon["url"]),None)
             elif item == "all":
                 return all_names
-        elif len(args) == 3 or (len(args) == 4 and sys.argv[3]):
+        elif len(args) == 3 or (len(args) == 4 and user_input[3] == "--save"):
             try:
                 id = int(item)
             except ValueError:
                 id = item.lower()
             pokemon = next(select_pokemon(id),None)
-
+        
         if not pokemon:
             raise ValueError("Pokemon not found.")
         else:
@@ -304,6 +332,7 @@ def guide():
         "\n",
         "Usage:\n",
         "python main.py pokemon <name|id|random|all>\n",
+        "python main.py pokemon <name|id|random|all> --save\n",
         "python main.py pokemon compare <name1|id1> <name2|id2>\n",
         "\n",
         "python main.py starwars <character|planet|film|starship> <name|random|all>\n",
@@ -315,4 +344,5 @@ def guide():
     return " ".join(text)
 
 if __name__ == "__main__":
-    main()
+    user_input = sys.argv
+    main(user_input)
