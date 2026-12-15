@@ -1,7 +1,8 @@
 import csv
-import sys
-from contextlib import contextmanager
-from collections.abc import Iterator
+from collections.abc import Iterator, Iterable
+import os
+import tempfile
+
 # 1. Read CSV Files.
 # Use context managers (`with`) when opening files.
 
@@ -10,29 +11,25 @@ def read_file(file:str) -> Iterator[dict]:
         with open(file, "r", encoding = "utf-8") as open_file:
             reader = csv.DictReader(open_file)
             for row in reader:
-                #print(row)
                 yield row
     except FileNotFoundError as error:
-        raise FileNotFoundError("File Not Found") from error
+        raise FileNotFoundError(f"File Not Found: {file}") from error
 
 
 # 2. Sort Student Records by `student_id` with sorted().
 def sort_by_id(file:str) -> list:
-    sorted_by_id = sorted(read_file(file), key = lambda x:x["student_id"])
-    return sorted_by_id
+    return sorted(read_file(file), key = lambda x:x["student_id"])
 
 # 3. Match Student Records with zip()
-def match_results(students:list, results:list) -> list:
-    register:list = []
+def match_results(students:Iterable[dict], results:Iterable[dict]) -> Iterator[dict]:
     for student, result in zip(students, results, strict = True):
         if student["student_id"] != result["student_id"]:
-            raise ValueError("Student Ids don't match.")
+            raise ValueError("Students Id don't match.")
 
-        final_grade:float = result["exam_score"]*0.60 + result["project_score"]*0.40
+    # 4. Calculate Final Grades
+        final_grade:float = float(result["exam_score"])*0.60 + float(result["project_score"])*0.40
         final_grade = round(final_grade,2)
-        register.append(
-            {
-            "position":0,
+        yield {
             "student_id":student["student_id"],
             "first_name":student["first_name"],
             "last_name":student["last_name"],
@@ -40,22 +37,52 @@ def match_results(students:list, results:list) -> list:
             "project_score": result["project_score"],
             "final_grade": final_grade
             }
-            )
-    return register
 
-# 4. Calculate Final Grades
+# Assign position to students
+def assign_positions(records: Iterable[dict]) -> Iterator[dict]:
+    for position, student in  enumerate(records, start=1):
+        student["position"] = position
+
+        yield student
 
 # 5. Generate the Report with enumerate()
+def generate_report(records: Iterable[dict], filename: str) -> None:
+    temp_route = None
+    try:
+        #Create temporary file
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            newline="",
+            delete=False,
+            suffix=".csv",
+            # | So that the temporary file will be created in the same folder than the definitive report.
+            # V
+            dir=os.path.dirname(os.path.abspath(filename))
+            ) as temp_file:
+
+            temp_route = temp_file.name
+            fieldnames = ["position","student_id","first_name","last_name","exam_score","project_score","final_grade"]
+            writer = csv.DictWriter(temp_file, fieldnames=fieldnames)
+            writer.writeheader()
+            writer.writerows(records)
+        # Temp file is now closed
+
+        # If everything goes well, we replace the current report with the newly created report in the temporary file
+        os.replace(temp_route, filename)
+    except Exception:
+        # If there is any Error, then remove temp file
+        if temp_route:
+            os.remove(temp_route)
+        raise
 
 # 6. Display a Summary
 
 def main():
     students = sort_by_id("students.csv")
     results = sort_by_id("exam_results.csv")
-    records = match_results(students, results)
+    generate_report(assign_positions(match_results(students, results)), "report.csv")
 
-    for record in records:
-        print(record)
         
 if __name__ == "__main__":
     main()
