@@ -116,35 +116,29 @@ def fake_get_info(monkeypatch):
     data_starship_22 = {
         "name": "Imperial shuttle"
     }
+    # Instance created from the class above simulating the API response for Chewbacca
+    fake_response = FakeResponse(200, data_chewbacca)
+
+    responses = {
+        "https://swapi.dev/api/people/13/":fake_response,
+        "https://swapi.dev/api/planets/14/":FakeResponse(200, data_planet_14),
+        "https://swapi.dev/api/films/1/":FakeResponse(200, data_film_1),
+        "https://swapi.dev/api/films/2/":FakeResponse(200, data_film_2),
+        "https://swapi.dev/api/films/3/":FakeResponse(200, data_film_3),
+        "https://swapi.dev/api/films/6/":FakeResponse(200, data_film_6),
+        "https://swapi.dev/api/species/3/":FakeResponse(200, data_specie_3),
+        "https://swapi.dev/api/vehicles/19/":FakeResponse(200, data_vehicle_19),
+        "https://swapi.dev/api/starships/10/":FakeResponse(200, data_starship_10),
+        "https://swapi.dev/api/starships/22/":FakeResponse(200, data_starship_22),
+    }
 
     # Function that will replace the original "requests.get()"
     # requests.get() uses "url" and "timeout" arguments, so we include them
     def fake_get(url, timeout):
-        if url == "https://swapi.dev/api/people/13/":
-            return fake_response
-        if url == "https://swapi.dev/api/planets/14/":
-            return FakeResponse(200, data_planet_14)
-        if url == "https://swapi.dev/api/films/1/":
-            return FakeResponse(200, data_film_1)
-        if url == "https://swapi.dev/api/films/2/":
-            return FakeResponse(200, data_film_2)
-        if url == "https://swapi.dev/api/films/3/":
-            return FakeResponse(200, data_film_3)
-        if url == "https://swapi.dev/api/films/6/":
-            return FakeResponse(200, data_film_6)
-        if url == "https://swapi.dev/api/species/3/":
-            return FakeResponse(200, data_specie_3)
-        if url == "https://swapi.dev/api/vehicles/19/":
-            return FakeResponse(200, data_vehicle_19)
-        if url == "https://swapi.dev/api/starships/10/":
-            return FakeResponse(200, data_starship_10)
-        if url == "https://swapi.dev/api/starships/22/":
-            return FakeResponse(200, data_starship_22)
-
+        response = responses.get(url)
+        if response:
+            return response 
         raise ValueError("URL not simulated")
-
-    # Instance created from the class above simulating the API response for Chewbacca
-    fake_response = FakeResponse(200, data_chewbacca)
 
     # We replace the request.get() function for the fake function above
     # because we want the replacement function to return an object similar 

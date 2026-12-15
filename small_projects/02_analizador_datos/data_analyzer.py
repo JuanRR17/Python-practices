@@ -25,7 +25,6 @@ sales = [ #]
 ]
 
 def menu():
-    pass
     options = {
         1: "Calculate total sales amount",
         2: "Get sales above a certain amount",
