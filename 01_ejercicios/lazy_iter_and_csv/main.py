@@ -7,10 +7,17 @@ import tempfile
 # Use context managers (`with`) when opening files.
 
 def read_file(file:str) -> Iterator[dict]:
+    id_checker = set()
     try:
         with open(file, "r", encoding = "utf-8") as open_file:
             reader = csv.DictReader(open_file)
             for row in reader:
+                for value in row.values():
+                    if value is None or value.strip() == "":
+                        raise ValueError(f"The student {row} has empty fields.")
+                if row["student_id"] in id_checker:
+                    raise ValueError("Student Id is repeated.")
+                id_checker.add(row["student_id"])
                 yield row
     except FileNotFoundError as error:
         raise FileNotFoundError(f"File Not Found: {file}") from error
