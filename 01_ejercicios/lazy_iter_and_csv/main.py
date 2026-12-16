@@ -11,8 +11,21 @@ def read_file(file:str) -> Iterator[dict]:
     try:
         with open(file, "r", encoding = "utf-8") as open_file:
             reader = csv.DictReader(open_file)
+
+            if not reader.fieldnames:
+                raise ValueError("CSV file is empty or has no header.")
+            if len(reader.fieldnames) != len(set(reader.fieldnames)):
+                raise ValueError("Duplicated column names in CSV.")
+
+            required_fields = {"student_id", "first_name", "last_name"}
+
+            missing_fields = required_fields - set(reader.fieldnames)
+
+            if missing_fields:
+                raise ValueError(f"Missing columns: {missing_fields}")
             for row in reader:
-                for value in row.values():
+                for field in required_fields:
+                    value = row[field]
                     if value is None or value.strip() == "":
                         raise ValueError(f"The student {row} has empty fields.")
                 if row["student_id"] in id_checker:
