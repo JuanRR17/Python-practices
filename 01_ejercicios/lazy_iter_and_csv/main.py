@@ -2,43 +2,63 @@ import csv
 from collections.abc import Iterator, Iterable
 import os
 import tempfile
+import math
 
 # 1. Read CSV Files.
 # Use context managers (`with`) when opening files.
 
-def read_file(file:str) -> Iterator[dict]:
+def read_file(file:str, req_fields:set[str]) -> Iterator[dict]:
     id_checker = set()
     try:
         with open(file, "r", encoding = "utf-8") as open_file:
             reader = csv.DictReader(open_file)
 
             if not reader.fieldnames:
-                raise ValueError("CSV file is empty or has no header.")
+                raise ValueError("CSV file is empty or has no header")
+            
             if len(reader.fieldnames) != len(set(reader.fieldnames)):
-                raise ValueError("Duplicated column names in CSV.")
+                raise ValueError("Duplicated column names in CSV")
 
-            required_fields = {"student_id", "first_name", "last_name"}
-
-            missing_fields = required_fields - set(reader.fieldnames)
+            missing_fields = req_fields - set(reader.fieldnames)
 
             if missing_fields:
                 raise ValueError(f"Missing columns: {missing_fields}")
+
+            has_records = False
+            
             for row in reader:
-                for field in required_fields:
+                has_records = True
+                for field in req_fields:
                     value = row[field]
                     if value is None or value.strip() == "":
-                        raise ValueError(f"The student {row} has empty fields.")
+                        raise ValueError(f"The record {row} has empty fields")
                 if row["student_id"] in id_checker:
-                    raise ValueError("Student Id is repeated.")
+                    raise ValueError(f"The student with Id {row["student_id"]} is repeated")
                 id_checker.add(row["student_id"])
+                
                 yield row
+
+            if not has_records:
+                raise ValueError("No records found")
+
     except FileNotFoundError as error:
         raise FileNotFoundError(f"File Not Found: {file}") from error
 
+# 1.5 Validate scores
+def validate_score(score:str) -> float:
+    try:
+        conv_score = float(score)
+    except ValueError as error:
+        raise ValueError("Score value not valid") from error
+    if not math.isfinite(conv_score):
+        raise ValueError("Score value not valid")
+    if not 0<= conv_score <= 100:
+        raise ValueError("Score value not valid")
+    return conv_score
 
 # 2. Sort Student Records by `student_id` with sorted().
-def sort_by_id(file:str) -> list:
-    return sorted(read_file(file), key = lambda x:x["student_id"])
+def sort_by_id(file:str, req_fields:set) -> list[dict]:
+    return sorted(read_file(file, req_fields), key = lambda x:x["student_id"])
 
 # 3. Match Student Records with zip()
 def match_results(students:Iterable[dict], results:Iterable[dict]) -> Iterator[dict]:
@@ -99,8 +119,14 @@ def generate_report(records: Iterable[dict], filename: str) -> None:
 # 6. Display a Summary
 
 def main():
-    students = sort_by_id("students.csv")
-    results = sort_by_id("exam_results.csv")
+    students = sort_by_id(
+        "students.csv",
+         {"student_id", "first_name", "last_name"}
+         )
+    results = sort_by_id(
+        "exam_results.csv",
+        {"student_id", "exam_score", "project_score"}
+        )
     generate_report(assign_positions(match_results(students, results)), "report.csv")
 
         
