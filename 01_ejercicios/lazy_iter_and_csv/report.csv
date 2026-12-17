@@ -1,1 +1,5 @@
-INFORME ANTIGUO
+position,student_id,first_name,last_name,exam_score,project_score,final_grade
+1,101,John,Smith,80,70,76.0
+2,102,David,Wilson,75,85,79.0
+3,103,Alice,Johnson,65,75,69.0
+4,104,Emma,Brown,90,95,92.0
