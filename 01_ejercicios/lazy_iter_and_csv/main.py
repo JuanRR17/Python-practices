@@ -126,13 +126,13 @@ def generate_report(records: Iterable[dict], filename: str) -> None:
         raise
 
 # 6. Display a Summary
-def display_report(file):
+def display_report(file:str) -> None:
     try:
         with open(file, "r", encoding = "utf-8") as open_file:
             reader = csv.DictReader(open_file)
             total_students:int = 0
             sum_average:float = 0.0
-            final_grades = []
+            final_grades:list = []
             for row in reader:
                 grade = float(row["final_grade"])
                 total_students += 1
@@ -147,7 +147,6 @@ def display_report(file):
     
     average_final_grade:float = round(sum_average / total_students, 2)
 
-    final_grades.sort()
     highest_final_grade:float = max(final_grades)
     lowest_final_grade:float = min(final_grades)
 

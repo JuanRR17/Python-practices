@@ -1,10 +1,13 @@
 import pytest
+import csv
 from main import generate_report
 from main import read_file
 from main import validate_score
 from main import match_results
 from main import assign_positions
 from main import sort_by_id
+from main import display_report
+from main import main
 
 # Test that the report is created successfully
 def test_generate_report_success(tmp_path):
@@ -405,3 +408,93 @@ def test_sort_by_id(tmp_path):
     assert ids_sorted == ["101","102","103","104"]
 
 # Test display_report()
+# capsys in argument to capture what is printed in the terminal
+# Test with valid input
+def test_display_report_valid(tmp_path, capsys):
+    # Arrange
+    csv_file = tmp_path / "report.csv"
+    csv_file.write_text(
+        "position,student_id,first_name,last_name,exam_score,project_score,final_grade\n"
+        "1,101,John,Smith,80,70,76.0\n"
+        "2,102,David,Wilson,75,85,79.0\n"
+        "3,103,Alice,Johnson,65,75,69.0\n"
+        "4,104,Emma,Brown,90,95,92.0\n"
+    )
+    
+    # Call to the function
+    display_report(csv_file)
+
+    # Capture the output printed out in the terminal by main()
+    captured = capsys.readouterr()
+
+    # Assert if the output matches with what it should match
+    assert "Total students: 4" in captured.out
+    assert "Average final grade: 79.0" in captured.out
+    assert "Highest final grade: 92.0" in captured.out
+    assert "Lowest final grade: 69.0" in captured.out
+
+# Test file not found
+def test_display_report_file_not_found():
+    # Act and Assert
+    with pytest.raises(FileNotFoundError, match = "File Not Found: rert.csv"):
+        display_report("rert.csv")
+
+# Test with headers and without registers
+def test_display_report_with_headers_only(tmp_path):
+    csv_file = tmp_path / "report.csv"
+    csv_file.write_text(
+        "position,student_id,first_name,last_name,exam_score,project_score,final_grade",
+        encoding="utf-8"
+    )
+    with pytest.raises(ValueError, match = "No records found"):
+        display_report(csv_file)
+
+# Test main()
+# Test that the report.csv file is created
+def test_main(tmp_path, monkeypatch, capsys):
+    # Arrange
+    # | this changes the Python working directory to the temp directory provided by Python
+    # | so that main() looks for files in the temp directory, not in the project directory
+    # V When the test is done, pytest restores automatically the previous working directory
+    monkeypatch.chdir(tmp_path)
+
+    students_file = tmp_path / "students.csv"
+    students_file.write_text(
+        "student_id,first_name,last_name\n"
+        "102,David,Wilson\n"
+        "101,John,Smith\n",
+        encoding = "utf-8"
+    )
+
+    results_file = tmp_path / "exam_results.csv"
+    results_file.write_text(
+        "student_id,exam_score,project_score\n"
+        "101,80,70\n"
+        "102,75,85\n",
+        encoding = "utf-8"
+    )
+
+    # Act
+    main()
+    report = tmp_path / "report.csv"
+
+    with open(report,"r") as report_csv:
+        report_file = list(csv.DictReader(report_csv))
+
+    captured = capsys.readouterr()
+        
+    # Assert
+    assert report.exists()
+    assert report_file[0]["first_name"] == "John"
+    assert report_file[1]["first_name"] == "David"
+    assert report_file[0]["final_grade"] == "76.0"
+    assert report_file[1]["final_grade"] == "79.0"
+    assert captured.out == (
+        "Report generated successfully\n"
+        "\n"
+        "Total students: 2\n"
+        "Average final grade: 77.5\n"
+        "Highest final grade: 79.0\n"
+        "Lowest final grade: 76.0\n"
+        "\n"
+    )
