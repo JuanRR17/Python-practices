@@ -1,4 +1,5 @@
-from task_manager import TaskManager
+import pytest
+from task_manager import TaskManager, TaskData
 from task import Task
 
 def test_add_task() -> None:
@@ -65,7 +66,7 @@ def test_add_tasks_unpacking() -> None:
     assert all(a is b for a, b in zip(result, tasks))
 
 def test_create_task_from_dictionary() -> None:
-    task_data = {
+    task_data: TaskData = {
     "task_id": 4,
     "title": "Aprender Python",
     "description": "Practicar kwargs",
@@ -78,3 +79,76 @@ def test_create_task_from_dictionary() -> None:
     assert task.description == task_data["description"]
     assert task.priority == task_data["priority"]
     assert task.completed is False
+
+@pytest.mark.parametrize("task_data, expected", [
+    ({
+        "task_id": 4,
+        "title": "Aprender Python",
+        "description": "Practicar kwargs",
+        "priority": "high"
+    },
+    False),
+    ({
+        "task_id": 4,
+        "title": "Aprender Python",
+        "description": "Practicar kwargs",
+        "priority": "high",
+        "completed": True
+    }, True)
+    ])
+def test_create_task(task_data:TaskData, expected:bool) -> None:
+    manager = TaskManager()
+    new = manager.create_task(**task_data)
+    new_tasks = manager.get_tasks()
+
+    assert new.task_id == task_data["task_id"]
+    assert new.title == task_data["title"]
+    assert new.description == task_data["description"]
+    assert new.priority == task_data["priority"]
+    assert new.completed is expected
+
+    assert new_tasks[0] is new
+
+def test_get_completed_tasks() -> None:
+    # Arrange
+    task1 = Task(1, "Aprender Python", "Practicar clases", "high")
+    task2 = Task(2, "Aprender Java", "Practicar OOP", "medium")
+    task3 = Task(3, "Aprender C++", "Practicar", "low")
+    # Act
+    manager = TaskManager()
+    manager.add_tasks(task1,task2,task3)
+    completed_tasks = manager.get_completed_tasks()
+    # Assert
+    assert len(completed_tasks) == 0
+
+    # Act 
+    task2.complete()
+    task3.complete()
+    completed_tasks = manager.get_completed_tasks()
+    # Assert
+    assert len(completed_tasks) == 2
+    assert completed_tasks[0] is task2
+    assert completed_tasks[1] is task3
+    assert task1 not in completed_tasks
+
+def test_get_pending_tasks() -> None:
+    # Arrange
+    task1 = Task(1, "Aprender Python", "Practicar clases", "high")
+    task2 = Task(2, "Aprender Java", "Practicar OOP", "medium",True)
+    task3 = Task(3, "Aprender C++", "Practicar", "low")
+    # Act
+    manager = TaskManager()
+    manager.add_tasks(task1,task2,task3)
+
+    pending_tasks = manager.get_pending_tasks()
+
+    # Assert
+    assert len(pending_tasks) == 2
+    assert pending_tasks[0] is task1
+    assert pending_tasks[1] is task3
+
+    # Act
+    task1.complete()
+    task3.complete()
+    pending_tasks = manager.get_pending_tasks()
+    assert not pending_tasks

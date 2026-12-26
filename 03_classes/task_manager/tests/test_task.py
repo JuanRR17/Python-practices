@@ -1,5 +1,6 @@
 import pytest
-from task import Task
+from task import Task, Priority
+from typing import cast
 
 def test_create_task() -> None:
     # Arrange
@@ -39,19 +40,23 @@ def test_invalid_priority() -> None:
     # Arrange
     # Assert
     with pytest.raises(ValueError, match = "Invalid priority"):
-        Task(2, "Learn Python", "Practice OOP", "urgent")
+        # "cast" is to tell mypy to treat "urgent" as if it were Priority type
+        Task(2, "Learn Python", "Practice OOP", cast(Priority, "urgent"))
 
 def test_completed_property_has_no_setter() -> None:
     task = Task(1, "Learn Python", "Practice OOP", "high")
 
     with pytest.raises(AttributeError):
-        task.completed = True
+        setattr(task, "completed", True)
+        # instead of task.completed = True so mypy doesn't raise an error
 
 def test_priority_property_has_no_setter() -> None:
     task = Task(1, "Learn Python", "Practice OOP", "high")
 
     with pytest.raises(AttributeError):
-        task.priority = "urgent"
+        setattr(task, "priority", "urgent")
+        # instead of task.priority = "urgent" so mypy doesn't raise an error
+        
 
 def test__str__output() -> None:
     # Arrange

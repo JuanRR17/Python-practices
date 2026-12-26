@@ -1,0 +1,19 @@
+[project]
+name = "task-manager"
+version = "0.1.0"
+description = "A simple task manager to practice Python OOP"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "mypy"
+]

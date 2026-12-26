@@ -27,6 +27,12 @@ class TaskManager:
         self.add_task(new_task)
         return new_task
 
+    def get_completed_tasks(self) -> list[Task]:
+        return list(filter(lambda task:task.completed,self.get_tasks()))
+
+    def get_pending_tasks(self) -> list[Task]:
+        return list(filter(lambda task: not task.completed,self.get_tasks()))
+
     @property
     def tasks(self) -> list[Task]:
         return self._tasks.copy()
