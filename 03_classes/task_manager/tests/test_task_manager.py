@@ -1,6 +1,6 @@
 import pytest
 from task_manager import TaskManager, TaskData
-from task import Task
+from task import Task, Priority
 
 def test_add_task() -> None:
     # Arrange
@@ -152,3 +152,55 @@ def test_get_pending_tasks() -> None:
     task3.complete()
     pending_tasks = manager.get_pending_tasks()
     assert not pending_tasks
+
+def test_get_task_titles() -> None:
+    # Arrange
+    task1 = Task(1, "Aprender Python", "Practicar clases", "high")
+    task2 = Task(2, "Aprender Java", "Practicar OOP", "medium",True)
+    task3 = Task(3, "Aprender C++", "Practicar", "low")
+    # Act
+    manager = TaskManager()
+    manager.add_tasks(task1,task2,task3)
+    titles = manager.get_task_titles()
+    # Assert
+    assert titles[0] == task1.title
+    assert titles[1] == task2.title
+    assert titles[2] == task3.title
+    assert titles == [
+        "Aprender Python",
+        "Aprender Java",
+        "Aprender C++"
+    ]
+    assert isinstance(titles, list)
+
+def test_get_pending_titles() -> None:
+    # Arrange
+    task1 = Task(1, "Aprender Python", "Practicar clases", "high")
+    task2 = Task(2, "Aprender Java", "Practicar OOP", "medium",True)
+    task3 = Task(3, "Aprender C++", "Practicar", "low")
+    # Act
+    manager = TaskManager()
+    manager.add_tasks(task1,task2,task3)
+    titles = manager.get_pending_task_titles()
+    # Assert
+    assert titles == [
+        "Aprender Python",
+        "Aprender C++"
+    ]
+    assert isinstance(titles, list)
+@pytest.mark.parametrize("priorities, expected", [
+    (("high",), 1),
+    (("high", "medium"), 2),
+    ((), 0)
+])
+def test_get_tasks_by_priority(priorities:tuple[Priority,...] ,expected:int) -> None:
+    # Arrange
+    task1 = Task(1, "Aprender Python", "Practicar clases", "high")
+    task2 = Task(2, "Aprender Java", "Practicar OOP", "medium",True)
+    task3 = Task(3, "Aprender C++", "Practicar", "low")
+    # Act
+    manager = TaskManager()
+    manager.add_tasks(task1,task2,task3)
+    tasks_by_priority = manager.get_tasks_by_priority(*priorities)
+    # Assert
+    assert len(tasks_by_priority) == expected
